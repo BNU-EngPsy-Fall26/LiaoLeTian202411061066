@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意力实验室 · Stroop 与变化盲</title>
+<meta name="description" content="在浏览器中完成 Stroop 色词任务（原版与空间分离版对比）与变化盲范式，测量注意控制与视觉觉察。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">注意力实验室<small>ATTENTION LAB</small></span>
+  </a>
+  <nav class="nav" aria-label="实验导航">
+    <button class="nav-btn" data-view="home" type="button">首页</button>
+    <button class="nav-btn" data-view="stroop" type="button">Stroop 任务</button>
+    <button class="nav-btn" data-view="change" type="button">变化盲任务</button>
+    <button class="nav-btn" data-view="results" type="button">结果</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ 首页 ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <p class="eyebrow">认知心理学 · 在线实验</p>
+      <h1>注意力如何在<br>冲突与变化之间工作？</h1>
+      <p class="lede">复现经典，再做一点改进：Stroop 任务包含「原版」与「空间分离版」两段，看看当颜色离开字身、放到上方的色块里，字义的干扰是否还在；变化盲范式则考察你在闪烁场景中觉察细微变化的能力。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#stroop">开始 Stroop 任务</a>
+        <a class="btn" href="#change">开始变化盲任务</a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-top">
+          <span class="tag">范式一 · 复现 + 改进</span>
+          <span class="tag-soft">约 5 分钟</span>
+        </div>
+        <h2>Stroop 色词任务</h2>
+        <p>屏幕中央会出现颜色词。<strong>原版</strong>：字本身带颜色，请判断字的颜色；<strong>空间分离版</strong>：字是灰色的，颜色放在字上方的色块里，请判断色块的颜色。</p>
+        <ul class="meta">
+          <li><span>测量</span>抑制控制 · 干扰效应</li>
+          <li><span>试次</span>8 练习 + 2 段 × 24 正式</li>
+          <li><span>预测</span>空间分离的干扰更小</li>
+        </ul>
+        <a class="btn btn-block" href="#stroop">进入任务</a>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="tag">范式二</span>
+          <span class="tag-soft">约 4 分钟</span>
+        </div>
+        <h2>变化盲任务</h2>
+        <p>场景在「原图 → 空白 → 修改图 → 空白」之间反复闪烁，两幅图之间只有一处细节不同。你需要尽快找到这处变化并点击它。</p>
+        <ul class="meta">
+          <li><span>测量</span>视觉觉察 · 注意分配</li>
+          <li><span>试次</span>4 个独立场景</li>
+          <li><span>指标</span>觉察时间 · 命中情况</li>
+        </ul>
+        <a class="btn btn-block" href="#change">进入任务</a>
+      </article>
+    </div>
+
+    <div class="panel">
+      <h3>实验设置</h3>
+      <div class="field-row">
+        <label for="participant">你的昵称或编号（不要填真实姓名）</label>
+        <input id="participant" data-pid type="text" maxlength="24" placeholder="如 P_小王 或 07" autocomplete="off">
+      </div>
+      <p class="hint">建议在安静环境中使用桌面浏览器，双手放在 <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> 四个键上。两项任务完成后会自动上传到课程注意实验室（项目码 7TDVBB），本机同时保留一份，可随时导出 CSV。</p>
+      <div class="status-row" id="home-status"></div>
+    </div>
+  </section>
+
+  <!-- ============ Stroop ============ -->
+  <section id="view-stroop" class="view">
+    <div class="panel" id="stroop-intro">
+      <p class="eyebrow">范式一 · 复现与改进</p>
+      <h2>Stroop 色词任务</h2>
+      <p>任务分两段，<strong>顺序随机</strong>：</p>
+      <ol class="steps">
+        <li><strong>原版</strong>：字本身是彩色的，判断<b>字</b>的颜色（Stroop, 1935）。</li>
+        <li><strong>空间分离版</strong>：字是灰色的，颜色放在字上方的色块里，判断<b>色块</b>的颜色（Gatti &amp; Egeth, 1978）。</li>
+      </ol>
+      <p>当颜色与字义属于同一个客体时，阅读习惯会强烈干扰颜色判断；把颜色移到另一个客体后，干扰应当变小。这就是本实验要检验的预测。</p>
+
+      <div class="rule-grid">
+        <div class="rule"><span class="dot" style="--c:#ff4d4d"></span>红色 → 按 <kbd>D</kbd></div>
+        <div class="rule"><span class="dot" style="--c:#33cc66"></span>绿色 → 按 <kbd>F</kbd></div>
+        <div class="rule"><span class="dot" style="--c:#4d8dff"></span>蓝色 → 按 <kbd>J</kbd></div>
+        <div class="rule"><span class="dot" style="--c:#ffd633"></span>黄色 → 按 <kbd>K</kbd></div>
+      </div>
+
+      <ul class="plain-list">
+        <li>先做 8 个练习试次，再进行两段正式测试，每段 24 次（一致 / 不一致各 12 次）。</li>
+        <li>每个试次先出现注视点「+」，随后出现刺激，请又快又准。</li>
+        <li>2.5 秒内没有反应记为「太慢了」，答错会闪现「✗」。</li>
+        <li>实验过程中按 <kbd>Esc</kbd> 可退出。</li>
+      </ul>
+
+      <div class="field-row">
+        <label for="stroop-pid">你的昵称或编号（不要填真实姓名）</label>
+        <input id="stroop-pid" data-pid type="text" maxlength="24" placeholder="如 P_小王 或 07" autocomplete="off">
+      </div>
+      <p class="field-error" id="stroop-pid-error" hidden>请先填写昵称或编号</p>
+
+      <button class="btn btn-primary" id="stroop-start" type="button">开始任务</button>
+    </div>
+
+    <div class="panel" id="stroop-done" hidden>
+      <p class="eyebrow">范式一 · 完成</p>
+      <h2>Stroop 任务完成</h2>
+      <div class="summary-grid" id="stroop-summary"></div>
+      <p class="note" id="stroop-done-note"></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#results">查看结果</a>
+        <a class="btn" href="#change">去做变化盲任务</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 变化盲 ============ -->
+  <section id="view-change" class="view">
+    <div class="panel" id="change-intro">
+      <p class="eyebrow">范式二 · 变化盲</p>
+      <h2>变化盲任务</h2>
+      <p>场景会以「原图 → 空白 → 修改图 → 空白」的方式反复闪烁，两幅图之间只有一处细节不同（颜色、形状、大小或位置）。你的任务是尽快找到这处变化，并用鼠标点击它的位置。</p>
+      <ol class="steps">
+        <li>共 4 个独立场景，每个场景最长 45 秒。</li>
+        <li>点击画面的任意位置都算一次判断；点错会记录一次误点，可以继续寻找。</li>
+        <li>实在找不到，可以点击「我没看到」结束当前场景。</li>
+      </ol>
+      <div class="warn">
+        <strong>光敏提示</strong>
+        本任务包含快速闪烁的视觉刺激。如你有光敏性癫痫史，或对闪烁敏感，请勿进行此项任务。
+      </div>
+
+      <div class="field-row">
+        <label for="change-pid">你的昵称或编号（不要填真实姓名）</label>
+        <input id="change-pid" data-pid type="text" maxlength="24" placeholder="如 P_小王 或 07" autocomplete="off">
+      </div>
+      <p class="field-error" id="change-pid-error" hidden>请先填写昵称或编号</p>
+
+      <button class="btn btn-primary" id="change-start" type="button">开始任务</button>
+    </div>
+
+    <div class="panel" id="change-done" hidden>
+      <p class="eyebrow">范式二 · 完成</p>
+      <h2>变化盲任务完成</h2>
+      <div class="summary-grid" id="change-summary"></div>
+      <p class="note">变化盲是正常的知觉现象：当变化发生在未被注意的位置，即使画面反复闪烁，我们也可能长时间看不到。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#results">查看结果</a>
+        <a class="btn" href="#stroop">去做 Stroop 任务</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section id="view-results" class="view">
+    <div class="panel" id="results-empty">
+      <h2>还没有可用的数据</h2>
+      <p>完成至少一个任务后，这里会展示你的反应时、Stroop 干扰效应与变化觉察指标。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#stroop">开始 Stroop 任务</a>
+        <a class="btn" href="#change">开始变化盲任务</a>
+      </div>
+    </div>
+
+    <div id="results-content" hidden>
+      <div class="panel" id="results-stroop"></div>
+      <div class="panel" id="results-change"></div>
+      <div class="panel" id="results-upload">
+        <h3>数据上传</h3>
+        <p class="hint">两项任务都完成后会自动上传到课程注意实验室（项目码 <strong id="upload-project">7TDVBB</strong>）。也可以手动上传；本机数据不会被删除。</p>
+        <p class="upload-status upload-status--idle" id="upload-status">尚未上传</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="upload-now" type="button">上传全部数据</button>
+        </div>
+      </div>
+      <div class="panel" id="results-export">
+        <h3>数据</h3>
+        <p class="hint">导出内容为逐试次原始记录（CSV，含中文表头，可直接用 Excel 打开）。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="export-csv" type="button">导出 CSV</button>
+          <button class="btn btn-danger" id="reset-data" type="button">清空全部数据</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>注意力实验室 · 用于教学与自我观察的在线认知实验，不构成临床或诊断依据。</p>
+  <p>Stroop (1935) · Gatti &amp; Egeth (1978) 空间分离 · Rensink 等 (1997) 闪烁范式</p>
+</footer>
+
+<!-- ============ 全屏实验舞台 ============ -->
+<div class="overlay" id="stroop-run" hidden>
+  <div class="overlay-bar">
+    <span id="stroop-block">练习</span>
+    <span id="stroop-progress">练习 1/8</span>
+    <span id="stroop-accuracy">正确率 —</span>
+    <button class="overlay-exit" id="stroop-exit" type="button">退出</button>
+  </div>
+  <div class="overlay-center">
+    <div class="stage-msg" id="stroop-msg"></div>
+    <div class="stage-patch" id="stroop-patch"></div>
+    <div class="stage-word" id="stroop-word"></div>
+  </div>
+  <div class="overlay-foot">
+    <div class="stage-legend" id="stroop-legend">
+      <button class="legend-key" type="button" data-color="red"><span class="swatch" style="--c:#ff4d4d"></span><kbd>D</kbd><span>红</span></button>
+      <button class="legend-key" type="button" data-color="green"><span class="swatch" style="--c:#33cc66"></span><kbd>F</kbd><span>绿</span></button>
+      <button class="legend-key" type="button" data-color="blue"><span class="swatch" style="--c:#4d8dff"></span><kbd>J</kbd><span>蓝</span></button>
+      <button class="legend-key" type="button" data-color="yellow"><span class="swatch" style="--c:#ffd633"></span><kbd>K</kbd><span>黄</span></button>
+    </div>
+    <p class="overlay-hint" id="stroop-hint">按【字】的颜色作答</p>
+  </div>
+</div>
+
+<div class="overlay overlay--light" id="change-run" hidden>
+  <div class="overlay-bar">
+    <span id="change-progress">场景 1/4</span>
+    <span id="change-stats">已完成 0 · 觉察 0 · 误点 0</span>
+    <button class="overlay-exit" id="change-exit" type="button">退出</button>
+  </div>
+  <div class="overlay-center">
+    <div class="canvas-frame" id="change-frame">
+      <canvas id="change-canvas"></canvas>
+    </div>
+    <p class="overlay-hint overlay-hint--dark" id="change-hint">准备…</p>
+  </div>
+  <div class="overlay-foot">
+    <button class="btn btn-sm" id="change-giveup" type="button">我没看到</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/submit.js"></script>
+<script src="js/stroop.js"></script>
+<script src="js/change.js"></script>
+<script src="js/results.js"></script>
+</body>
+</html>
