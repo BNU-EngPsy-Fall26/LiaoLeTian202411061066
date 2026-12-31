@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小工心 · 工程心理学学习伙伴</title>
+<!-- 起步模板：功能完整但界面朴素。请按你在 DEFINE 阶段写下的用户和任务重新设计界面（这是评分的一部分）。 -->
+<style>
+  :root { --navy:#0D2B5C; --gold:#C8A44A; --bg:#f5f7fa; --text:#323c50; --muted:#788296; --red:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--navy); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button { background: transparent; color: #fff; border: 1px solid var(--gold); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .notice { background: #fff7e0; border-left: 4px solid var(--gold); margin: 12px auto; max-width: 820px; padding: 8px 12px; font-size: 13px; }
+  #log { max-width: 820px; margin: 0 auto; padding: 8px 16px 140px; }
+  .msg { margin: 12px 0; padding: 10px 14px; border-radius: 10px; line-height: 1.65; max-width: 88%; }
+  .user { background: var(--navy); color: #fff; margin-left: auto; }
+  .bot { background: #fff; border: 1px solid #e0e4eb; }
+  .err { background: #fdecea; color: var(--red); border: 1px solid #f5c2c0; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e0e4eb; padding: 12px 16px; }
+  .row { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; }
+  textarea { flex: 1; resize: none; height: 56px; padding: 8px 10px; font: inherit; border: 1px solid #c9ced8; border-radius: 8px; }
+  #send { background: var(--gold); color: #fff; border: 0; border-radius: 8px; padding: 0 20px; font-size: 15px; cursor: pointer; }
+  #send:disabled { opacity: .5; cursor: wait; }
+  .examples { max-width: 820px; margin: 6px auto 0; font-size: 13px; color: var(--muted); }
+  .examples button { margin: 2px; background: #f4f6fa; border: 1px solid #e0e4eb; border-radius: 14px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>小工心 · 工程心理学学习伙伴</h1>
+  <button id="reset" type="button">新对话</button>
+</header>
+<div class="notice">对话会记录在课程服务器上，用于作业评估。请不要输入姓名、学号等个人信息。回答由 AI 生成，可能出错，请对照课件核实。</div>
+<div id="log"></div>
+<form id="f">
+  <div class="row">
+    <textarea id="q" placeholder="问一个工程心理学的问题，如：ICU 报警为什么会被忽略？（Enter 发送，Shift+Enter 换行）"></textarea>
+    <button id="send" type="submit">发送</button>
+  </div>
+  <div class="examples">试试：<button type="button">d′ 和 c 有什么区别？</button><button type="button">免提打电话为什么也不安全？</button><button type="button">为什么只用红绿区分状态不安全？</button><button type="button">工作记忆真的是 7±2 吗？</button></div>
+</form>
+<script src="config.js"></script>
+<script src="agent.js"></script>
+<script src="chat.js"></script>
+<script>
+  const log = document.getElementById('log'), q = document.getElementById('q'), send = document.getElementById('send');
+  let messages = [], session = newSession();
+
+  function add(cls, html, meta) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + cls;
+    d.innerHTML = html + (meta ? '<div class="meta">' + meta + '</div>' : '');
+    log.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return d;
+  }
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text) return;
+    messages.push({ role: 'user', content: text });
+    add('user', renderReply(text));
+    const wait = add('bot', '思考中…');            // 系统状态可见：让用户知道正在等待
+    send.disabled = true;
+    try {
+      const r = await askAgent(messages, { session });
+      messages.push({ role: 'assistant', content: r.reply });
+      wait.innerHTML = renderReply(r.reply) + '<div class="meta">用时 ' + (r.latency_ms / 1000).toFixed(1) + ' 秒 · 今天还可提问 ' + r.quota.calls_left + ' 次</div>';
+    } catch (e) {
+      messages.pop();                              // 失败的提问不留在记忆里，方便重试
+      wait.className = 'msg err';
+      wait.textContent = '出错了：' + e.message;
+    } finally {
+      send.disabled = false; q.focus();
+    }
+  }
+
+  document.getElementById('f').onsubmit = (e) => { e.preventDefault(); const t = q.value; q.value = ''; ask(t); };
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('f').requestSubmit(); } });
+  document.querySelectorAll('.examples button').forEach((b) => b.onclick = () => ask(b.textContent));
+  document.getElementById('reset').onclick = () => { messages = []; session = newSession(); log.innerHTML = ''; };
+  if (CONFIG.PROJECT === 'ABC234') add('err', '请先在 config.js 里把 PROJECT 改成你在 /hw3 页面得到的项目码。');
+</script>
+</body>
+</html>
